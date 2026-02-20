@@ -15,8 +15,8 @@ use crate::{
     Species,
 };
 
-#[pyclass]
-#[derive(Clone, Debug)]
+#[pyclass(eq)]
+#[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Debug)]
 /// Resolved macrophage marker.
 /// 
 /// Resolved macrophage markers are presented to the user.  They are not used as database

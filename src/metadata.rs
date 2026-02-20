@@ -5,7 +5,7 @@
 
 use pyo3::prelude::*;
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Cell type.
 pub struct Cell {
@@ -24,7 +24,7 @@ impl Cell {
     }
 }
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Expression level.
 pub enum ExpressionLevel {
@@ -44,7 +44,7 @@ pub enum ExpressionLevel {
     VeryHigh,
 }
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Function tag.
 pub struct Function {
@@ -63,7 +63,7 @@ impl Function {
     }
 }
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Marker type.
 pub enum MarkerType {
@@ -80,7 +80,7 @@ pub enum MarkerType {
     ActivationStimulus,
 }
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Relevant organ.
 pub struct Organ {
@@ -99,7 +99,7 @@ impl Organ {
     }
 }
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Associated pathway.
 pub struct Pathway {
@@ -118,7 +118,7 @@ impl Pathway {
     }
 }
 
-#[pyclass]
+#[pyclass(eq)]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Relevant species.
 pub struct Species {
