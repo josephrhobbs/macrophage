@@ -4,12 +4,14 @@
 //! Database framework for searching and analyzing macrophage markers.
 
 #![deny(missing_docs)]
-// #![deny(dead_code)]
+#![deny(dead_code)]
+#![deny(unused_imports)]
 
 mod database;
 mod entry;
 mod marker;
 mod metadata;
+mod query;
 
 use pyo3::prelude::*;
 
@@ -25,16 +27,20 @@ pub use metadata::{
     Pathway,
     Species,
 };
+pub use query::Query;
 
 #[pymodule]
 /// Macrophage: a database framework for searching and analyzing macrophage markers and stimuli.
 /// Powered by the Rust Programming Language.
 mod macrophage {
     #[pymodule_export]
-    use crate::Marker;
-    
-    #[pymodule_export]
     use crate::Database;
+
+    #[pymodule_export]
+    use crate::Marker;
+
+    #[pymodule_export]
+    use crate::Query;
 
     #[pymodule_export]
     use crate::properties;

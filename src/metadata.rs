@@ -8,14 +8,19 @@ use pyo3::prelude::*;
 #[pyclass]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Cell type.
-pub struct Cell (String);
+pub struct Cell {
+    #[pyo3(get, set)]
+    name: String,
+}
 
 #[pymethods]
 impl Cell {
     #[new]
     /// Construct a new cell type.
     pub fn new(name: String) -> Self {
-        Self (name)
+        Self {
+            name,
+        }
     }
 }
 
@@ -42,14 +47,19 @@ pub enum ExpressionLevel {
 #[pyclass]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Function tag.
-pub struct Function (String);
+pub struct Function {
+    #[pyo3(get, set)]
+    name: String,
+}
 
 #[pymethods]
 impl Function {
     #[new]
     /// Construct a new function tag.
     pub fn new(name: String) -> Self {
-        Self (name)
+        Self {
+            name,
+        }
     }
 }
 
@@ -73,41 +83,56 @@ pub enum MarkerType {
 #[pyclass]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Relevant organ.
-pub struct Organ (String);
+pub struct Organ {
+    #[pyo3(get, set)]
+    name: String,
+}
 
 #[pymethods]
 impl Organ {
     #[new]
     /// Construct a new organ.
     pub fn new(name: String) -> Self {
-        Self (name)
+        Self {
+            name,
+        }
     }
 }
 
 #[pyclass]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Associated pathway.
-pub struct Pathway (String);
+pub struct Pathway {
+    #[pyo3(get, set)]
+    name: String,
+}
 
 #[pymethods]
 impl Pathway {
     #[new]
     /// Construct a new pathway.
     pub fn new(name: String) -> Self {
-        Self (name)
+        Self {
+            name,
+        }
     }
 }
 
 #[pyclass]
 #[derive(Clone, PartialOrd, Ord, PartialEq, Eq, Hash, Debug)]
 /// Relevant species.
-pub struct Species (String);
+pub struct Species {
+    #[pyo3(get, set)]
+    name: String,
+}
 
 #[pymethods]
 impl Species {
     #[new]
     /// Construct a new species.
     pub fn new(name: String) -> Self {
-        Self (name)
+        Self {
+            name,
+        }
     }
 }

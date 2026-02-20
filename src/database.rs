@@ -6,6 +6,7 @@
 use std::ops::Index;
 
 use pyo3::prelude::*;
+use pyo3::types::PyType;
 
 use crate::{
     Cell,
@@ -16,6 +17,7 @@ use crate::{
     MarkerType,
     Organ,
     Pathway,
+    Query,
     Species,
 };
 
@@ -198,5 +200,82 @@ impl Database {
     /// __TODO__ this will be removed later, only for debugging.
     pub fn __str__(&self) -> String {
         format!("{:#?}", self)
+    }
+
+    /// Resolve a given entry.
+    /// 
+    /// __TODO__ this will be removed later, only for debugging.
+    pub fn resolve_entry(&self, index: usize) -> Marker {
+        self.resolve(index)
+    }
+
+    /// Given a query, return a list of resolved entries.
+    pub fn __get__(&self, _cls: &Bound<'_, PyType>, query: Query) -> Vec<Marker> {
+        self[query].clone()
+    }
+}
+
+impl Database {
+    /// Given an entry's index, resolve the entry at that index.
+    pub fn resolve(&self, index: usize) -> Marker {
+        // Get unresolved entry
+        let entry = &self.entries[index];
+
+        // Construct empty resolved entry
+        let mut marker = Marker::new();
+
+        // Resolve name
+        marker.names = entry.names.clone();
+
+        // Resolve marker type
+        marker.markertype = if let Some (m) = entry.markertype {
+            Some (self.marker_types[m].to_owned())
+        } else {
+            None 
+        };
+
+        // Resolve cell types and expression levels
+        for (i, j) in &entry.cells {
+            marker.cells.push((
+                self.cell_types[*i].to_owned(),
+                self.expression_levels[*j].to_owned(),
+            ))
+        }
+
+        // Resolve description
+        marker.description = entry.description.clone();
+
+        // Resolve functions
+        for i in &entry.functions {
+            marker.functions.push(self.functions[*i].to_owned());
+        }
+
+        // Resolve pathways
+        for i in &entry.pathways {
+            marker.pathways.push(self.pathways[*i].to_owned());
+        }
+
+        // Resolve organs
+        for i in &entry.organs {
+            marker.organs.push(self.organs[*i].to_owned());
+        }
+
+        // Resolve species
+        for i in &entry.species {
+            marker.species.push(self.species[*i].to_owned());
+        }
+
+        // Resolve references
+        marker.references = entry.references.clone();
+
+        marker
+    }
+}
+
+impl Index<Query> for Database {
+    type Output = Vec<Marker>;
+
+    fn index(&self, query: Query) -> &Self::Output {
+        todo!()
     }
 }
