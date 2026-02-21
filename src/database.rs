@@ -3,10 +3,12 @@
 //! 
 //! Macrophage marker database.
 
-use std::ops::Index;
+use std::{
+    collections::HashSet,
+    hash::Hash,
+};
 
 use pyo3::prelude::*;
-use pyo3::types::PyType;
 
 use crate::{
     Cell,
@@ -20,6 +22,18 @@ use crate::{
     Query,
     Species,
 };
+
+/// Check if two vectors of a given type share any elements (helper function).
+pub fn check_common<T: Clone + Eq + Hash>(vec1: &Vec<T>, vec2: &Vec<T>) -> bool {
+    let h1: HashSet<T> = vec1.iter().map(|e| e.clone()).collect();
+    let h2: HashSet<T> = vec2.iter().map(|e| e.clone()).collect();
+
+    h1.intersection(&h2)
+        .into_iter()
+        .map(|e| e.clone())
+        .collect::<HashSet<T>>()
+        .len() != 0
+}
 
 #[pyclass]
 #[derive(Clone, Debug)]
@@ -95,7 +109,8 @@ impl Database {
         };
 
         // Cell types and expression levels
-        let mut cells: Vec<(usize, usize)> = Vec::new();
+        let mut cells: Vec<usize> = Vec::new();
+        let mut expressions: Vec<usize> = Vec::new();
         for (cell_type, expression_level) in marker.cells {
             // Check if this cell type is already present in the database
             let cell_index = if let Some (i) = self.cell_types.iter().position(|e| *e == cell_type) {
@@ -113,7 +128,8 @@ impl Database {
                 self.expression_levels.len() - 1
             };
 
-            cells.push((cell_index, expr_index));
+            cells.push(cell_index);
+            expressions.push(expr_index);
         }
 
         // Marker description
@@ -183,6 +199,7 @@ impl Database {
             names,
             marker_type,
             cells,
+            expressions,
             description,
             functions,
             pathways,
@@ -202,16 +219,127 @@ impl Database {
         format!("{:#?}", self)
     }
 
-    /// Resolve a given entry.
-    /// 
-    /// __TODO__ this will be removed later, only for debugging.
-    pub fn resolve_entry(&self, index: usize) -> Marker {
-        self.resolve(index)
-    }
-
     /// Given a query, return a list of resolved entries.
-    pub fn __get__(&self, _cls: &Bound<'_, PyType>, query: Query) -> Vec<Marker> {
-        self[query].clone()
+    pub fn __getitem__(&self, query: Query) -> Vec<Marker> {
+        // Query names
+        let names = query.names.clone();
+    
+        // Query cells
+        let mut cells = Vec::new();
+        for cell in query.cells {
+            let index = if let Some (i) = self.cell_types.iter().position(|e| *e == cell) {
+                i
+            } else {
+                continue;
+            };
+
+            cells.push(index);
+        }
+
+        // Query marker types
+        let mut markertypes = Vec::new();
+        for markertype in query.markertypes {
+            let index = if let Some (i) = self.marker_types.iter().position(|e| *e == markertype) {
+                i
+            } else {
+                continue;
+            };
+
+            markertypes.push(index);
+        }
+
+        // Query functions
+        let mut functions = Vec::new();
+        for function in query.functions {
+            let index = if let Some (i) = self.functions.iter().position(|e| *e == function) {
+                i
+            } else {
+                continue;
+            };
+
+            functions.push(index);
+        }
+
+        // Query pathways
+        let mut pathways = Vec::new();
+        for pathway in query.pathways {
+            let index = if let Some (i) = self.pathways.iter().position(|e| *e == pathway) {
+                i
+            } else {
+                continue;
+            };
+
+            pathways.push(index);
+        }
+
+        // Query organs
+        let mut organs = Vec::new();
+        for organ in query.organs {
+            let index = if let Some (i) = self.organs.iter().position(|e| *e == organ) {
+                i
+            } else {
+                continue;
+            };
+
+            organs.push(index);
+        }
+
+        // Query species
+        let mut species = Vec::new();
+        for s in query.species {
+            let index = if let Some (i) = self.species.iter().position(|e| *e == s) {
+                i
+            } else {
+                continue;
+            };
+
+            species.push(index);
+        }
+
+        // Resolve each entry
+        let mut resolved = Vec::new();
+        for (i, entry) in self.entries.iter().enumerate() {
+            let check_names = check_common(
+                &entry.names,
+                &names,
+            );
+            let check_cells = check_common(
+                &entry.cells,
+                &cells,
+            );
+            let check_markertypes = if let Some (m) = entry.markertype {
+                markertypes.contains(&m)
+            } else {
+                false
+            };
+            let check_functions = check_common(
+                &entry.functions,
+                &functions,
+            );
+            let check_pathways = check_common(
+                &entry.pathways,
+                &pathways,
+            );
+            let check_organs = check_common(
+                &entry.organs,
+                &organs,
+            );
+            let check_species = check_common(
+                &entry.species,
+                &species,
+            );
+
+            if check_names || check_cells || check_markertypes || check_functions || check_pathways || check_organs || check_species {
+                resolved.push(self.resolve(i));
+            }
+        }
+
+        // Return resolved entries, if present
+        if resolved.len() > 0 {
+            resolved
+        } else {
+            Vec::new()
+        }
     }
 }
 
@@ -235,7 +363,7 @@ impl Database {
         };
 
         // Resolve cell types and expression levels
-        for (i, j) in &entry.cells {
+        for (i, j) in (&entry.cells).into_iter().zip(&entry.expressions) {
             marker.cells.push((
                 self.cell_types[*i].to_owned(),
                 self.expression_levels[*j].to_owned(),
@@ -269,13 +397,5 @@ impl Database {
         marker.references = entry.references.clone();
 
         marker
-    }
-}
-
-impl Index<Query> for Database {
-    type Output = Vec<Marker>;
-
-    fn index(&self, query: Query) -> &Self::Output {
-        todo!()
     }
 }

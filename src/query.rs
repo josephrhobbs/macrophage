@@ -23,31 +23,31 @@ use crate::{
 pub struct Query {
     #[pyo3(get, set)]
     /// Names.
-    names: Vec<String>,
+    pub names: Vec<String>,
 
     #[pyo3(get, set)]
     /// Associated cell types.
-    cells: Vec<Cell>,
+    pub cells: Vec<Cell>,
 
     #[pyo3(get, set)]
     /// Marker types.
-    markertypes: Vec<MarkerType>,
+    pub markertypes: Vec<MarkerType>,
 
     #[pyo3(get, set)]
     /// Functions.
-    functions: Vec<Function>,
+    pub functions: Vec<Function>,
 
     #[pyo3(get, set)]
     /// Pathways.
-    pathways: Vec<Pathway>,
+    pub pathways: Vec<Pathway>,
 
     #[pyo3(get, set)]
     /// Organs.
-    organs: Vec<Organ>,
+    pub organs: Vec<Organ>,
 
     #[pyo3(get, set)]
     /// Species.
-    species: Vec<Species>,
+    pub species: Vec<Species>,
 }
 
 #[pymethods]

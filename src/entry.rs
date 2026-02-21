@@ -16,8 +16,11 @@ pub struct MarkerEntry {
     /// Marker type.
     pub markertype: Option<usize>,
 
-    /// Marker cell types and corresponding expression levels.
-    pub cells: Vec<(usize, usize)>,
+    /// Marker cell types.
+    pub cells: Vec<usize>,
+
+    /// Marker expression levels (corresponding to cell types).
+    pub expressions: Vec<usize>,
 
     /// Marker description.
     pub description: String,
@@ -43,7 +46,8 @@ impl MarkerEntry {
     pub fn new(
         names: Vec<String>,
         markertype: Option<usize>,
-        cells: Vec<(usize, usize)>,
+        cells: Vec<usize>,
+        expressions: Vec<usize>,
         description: String,
         functions: Vec<usize>,
         pathways: Vec<usize>,
@@ -55,6 +59,7 @@ impl MarkerEntry {
             names,
             markertype,
             cells,
+            expressions,
             description,
             functions,
             pathways,
